@@ -1,0 +1,1664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🧠 Brain Explorer Lab – Discover Your Mind</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@0,400;0,600;0,700;0,800;0,900;1,400&family=Nunito:wght@300;400;500;600;700;800&display=swap');
+
+  :root {
+    --left: #3B82F6;
+    --left-light: #DBEAFE;
+    --right: #8B5CF6;
+    --right-light: #EDE9FE;
+    --iq: #6366F1;
+    --iq-light: #E0E7FF;
+    --eq: #10B981;
+    --eq-light: #D1FAE5;
+    --hobby: #F97316;
+    --hobby-light: #FFEDD5;
+    --bg: #F8FAFF;
+    --surface: #FFFFFF;
+    --surface2: #F1F5FF;
+    --border: #E2E8F8;
+    --text: #1A1F36;
+    --text-soft: #6B7280;
+    --text-lighter: #9CA3AF;
+    --shadow: 0 4px 24px rgba(59,130,246,0.10);
+    --shadow-lg: 0 8px 40px rgba(59,130,246,0.18);
+    --radius: 20px;
+    --radius-sm: 12px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body { font-family: 'Nunito', sans-serif; }
+  h1,h2,h3,h4 { font-family: 'Exo 2', sans-serif; }
+
+  /* ─── SCREENS ─── */
+  .screen { display: none; min-height: 100vh; }
+  .screen.active { display: flex; flex-direction: column; }
+
+  /* ─── TOP NAV ─── */
+  .nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: rgba(248,250,255,0.92);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 28px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .nav-brand { font-family: 'Exo 2', sans-serif; font-weight: 800; font-size: 1.1rem; color: var(--iq); letter-spacing: -0.3px; }
+  .nav-brand span { color: var(--right); }
+  .nav-xp {
+    display: flex; align-items: center; gap: 10px;
+    background: var(--iq-light); border-radius: 100px; padding: 6px 14px;
+    font-weight: 600; font-size: 0.85rem; color: var(--iq);
+  }
+  .nav-xp .xp-val { font-family: 'Exo 2', sans-serif; font-size: 1rem; }
+  .progress-nav { display: flex; align-items: center; gap: 6px; }
+  .progress-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--border); transition: all 0.4s;
+  }
+  .progress-dot.done { background: var(--eq); transform: scale(1.2); }
+  .progress-dot.active { background: var(--iq); transform: scale(1.4); }
+
+  /* ─── WELCOME SCREEN ─── */
+  #screen-welcome {
+    align-items: center; justify-content: center;
+    background: linear-gradient(135deg, #F0F4FF 0%, #F8F0FF 50%, #F0FFF8 100%);
+    position: relative; overflow: hidden;
+  }
+
+  .bg-orbs { position: absolute; inset: 0; pointer-events: none; }
+  .orb {
+    position: absolute; border-radius: 50%;
+    filter: blur(60px); opacity: 0.35; animation: orbFloat 8s ease-in-out infinite;
+  }
+  .orb-1 { width: 400px; height: 400px; background: #BFDBFE; top: -100px; left: -100px; animation-delay: 0s; }
+  .orb-2 { width: 350px; height: 350px; background: #DDD6FE; bottom: -80px; right: -80px; animation-delay: -3s; }
+  .orb-3 { width: 250px; height: 250px; background: #A7F3D0; top: 50%; left: 50%; transform: translate(-50%,-50%); animation-delay: -5s; }
+
+  @keyframes orbFloat {
+    0%,100% { transform: translate(0,0) scale(1); }
+    50% { transform: translate(20px, -20px) scale(1.05); }
+  }
+
+  .welcome-inner {
+    position: relative; z-index: 1;
+    display: flex; flex-direction: column; align-items: center;
+    text-align: center; gap: 32px; padding: 100px 24px 60px;
+    max-width: 700px;
+  }
+
+  /* ─── BRAIN SVG ─── */
+  .brain-wrap { position: relative; width: 200px; height: 160px; }
+  .brain-svg { width: 200px; height: 160px; animation: brainPulse 3s ease-in-out infinite; }
+  @keyframes brainPulse { 0%,100%{transform:scale(1);} 50%{transform:scale(1.05);} }
+
+  .neuron { position: absolute; border-radius: 50%; animation: neuronGlow 2s ease-in-out infinite alternate; }
+  .n1 { width: 10px; height: 10px; background: var(--left); top: 30px; left: 20px; animation-delay: 0s; }
+  .n2 { width: 8px; height: 8px; background: var(--right); top: 20px; right: 30px; animation-delay: 0.5s; }
+  .n3 { width: 12px; height: 12px; background: var(--eq); bottom: 30px; left: 40px; animation-delay: 1s; }
+  .n4 { width: 9px; height: 9px; background: var(--hobby); bottom: 20px; right: 20px; animation-delay: 1.5s; }
+  .n5 { width: 7px; height: 7px; background: var(--iq); top: 70px; left: 5px; animation-delay: 0.8s; }
+  .n6 { width: 11px; height: 11px; background: var(--right); top: 60px; right: 5px; animation-delay: 1.3s; }
+
+  @keyframes neuronGlow {
+    0% { transform: scale(1); box-shadow: 0 0 4px currentColor; opacity: 0.6; }
+    100% { transform: scale(1.5); box-shadow: 0 0 14px currentColor; opacity: 1; }
+  }
+
+  .welcome-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: white; border-radius: 100px; padding: 8px 18px;
+    font-size: 0.82rem; font-weight: 500; color: var(--iq);
+    border: 1.5px solid var(--iq-light); box-shadow: var(--shadow);
+    letter-spacing: 0.3px;
+  }
+
+  .welcome-title {
+    font-size: clamp(2.2rem, 6vw, 3.4rem);
+    font-weight: 800; line-height: 1.1;
+    letter-spacing: -1.5px;
+    background: linear-gradient(135deg, var(--left) 0%, var(--right) 50%, var(--iq) 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .welcome-sub { font-size: 1.05rem; color: var(--text-soft); line-height: 1.6; max-width: 500px; }
+
+  .welcome-features {
+    display: flex; gap: 12px; flex-wrap: wrap; justify-content: center;
+  }
+  .feat-chip {
+    background: white; border: 1.5px solid var(--border); border-radius: 100px;
+    padding: 8px 16px; font-size: 0.82rem; font-weight: 500; color: var(--text-soft);
+    display: flex; align-items: center; gap: 6px;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--left), var(--right));
+    color: white; border: none; border-radius: 100px;
+    padding: 16px 44px; font-size: 1rem; font-weight: 600;
+    cursor: pointer; font-family: 'Exo 2', sans-serif;
+    box-shadow: 0 8px 30px rgba(139,92,246,0.35);
+    transition: all 0.3s; letter-spacing: 0.3px;
+    position: relative; overflow: hidden;
+  }
+  .btn-primary::before {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.2), transparent);
+    opacity: 0; transition: opacity 0.3s;
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(139,92,246,0.45); }
+  .btn-primary:hover::before { opacity: 1; }
+  .btn-primary:active { transform: translateY(0); }
+
+  .btn-secondary {
+    background: white; color: var(--iq); border: 2px solid var(--iq-light);
+    border-radius: 100px; padding: 13px 32px; font-size: 0.95rem; font-weight: 600;
+    cursor: pointer; font-family: 'Exo 2', sans-serif; transition: all 0.3s;
+  }
+  .btn-secondary:hover { background: var(--iq-light); transform: translateY(-1px); }
+
+  /* ─── CONTENT WRAPPER ─── */
+  .content-wrap { padding: 96px 24px 60px; max-width: 900px; width: 100%; margin: 0 auto; }
+
+  /* ─── SECTION HEADER ─── */
+  .section-header { text-align: center; margin-bottom: 36px; }
+  .section-label {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 0.78rem; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase;
+    color: var(--text-lighter); margin-bottom: 12px;
+  }
+  .section-label .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .section-title { font-size: clamp(1.6rem, 4vw, 2.4rem); font-weight: 800; letter-spacing: -0.5px; line-height: 1.2; }
+  .section-sub { color: var(--text-soft); margin-top: 10px; font-size: 1rem; line-height: 1.5; }
+
+  /* ─── HOBBY SCREEN ─── */
+  #screen-hobby { background: var(--bg); }
+  #screen-hobby .content-wrap { max-width: 960px; }
+
+  .hobby-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 14px; margin-bottom: 32px;
+  }
+  .hobby-card {
+    background: white; border: 2px solid var(--border); border-radius: var(--radius);
+    padding: 22px 16px; text-align: center; cursor: pointer;
+    transition: all 0.25s; position: relative; overflow: hidden;
+    user-select: none;
+  }
+  .hobby-card::before {
+    content: ''; position: absolute; inset: 0; opacity: 0;
+    background: radial-gradient(circle at center, var(--hobby-light), transparent 70%);
+    transition: opacity 0.3s;
+  }
+  .hobby-card:hover { border-color: var(--hobby); transform: translateY(-3px); box-shadow: 0 6px 24px rgba(249,115,22,0.15); }
+  .hobby-card:hover::before { opacity: 1; }
+  .hobby-card.selected { border-color: var(--hobby); background: var(--hobby-light); transform: scale(1.04); box-shadow: 0 6px 24px rgba(249,115,22,0.2); }
+  .hobby-card.selected::after { content: '✓'; position: absolute; top: 8px; right: 10px; font-size: 0.75rem; font-weight: 700; color: var(--hobby); background: white; border-radius: 50%; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(249,115,22,0.2); }
+  .hobby-icon { font-size: 2.4rem; margin-bottom: 10px; display: block; }
+  .hobby-name { font-weight: 600; font-size: 0.88rem; color: var(--text); font-family: 'Exo 2', sans-serif; }
+  .hobby-tag { font-size: 0.72rem; color: var(--text-lighter); margin-top: 4px; }
+
+  .hobby-insight {
+    background: white; border-radius: var(--radius); border: 1.5px solid var(--border);
+    padding: 28px; margin-bottom: 24px; display: none;
+  }
+  .hobby-insight.show { display: block; animation: fadeSlideUp 0.4s ease; }
+  .hobby-bars { display: flex; flex-direction: column; gap: 14px; margin-top: 18px; }
+  .hbar-row { display: flex; align-items: center; gap: 14px; }
+  .hbar-label { width: 90px; font-size: 0.82rem; font-weight: 600; color: var(--text-soft); flex-shrink: 0; }
+  .hbar-track { flex: 1; background: var(--surface2); border-radius: 100px; height: 10px; overflow: hidden; }
+  .hbar-fill { height: 100%; border-radius: 100px; transition: width 1s cubic-bezier(0.4,0,0.2,1); width: 0%; }
+  .hbar-pct { width: 36px; font-size: 0.82rem; font-weight: 700; text-align: right; }
+
+  /* ─── GAME SCREEN ─── */
+  #screen-game { background: var(--bg); }
+
+  .game-card {
+    background: white; border-radius: var(--radius); border: 1.5px solid var(--border);
+    padding: 36px; box-shadow: var(--shadow); max-width: 720px; margin: 0 auto;
+    animation: fadeSlideUp 0.5s ease;
+  }
+
+  .game-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; }
+  .game-label {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 0.78rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase;
+    padding: 6px 14px; border-radius: 100px;
+  }
+  .label-left { background: var(--left-light); color: var(--left); }
+  .label-right { background: var(--right-light); color: var(--right); }
+  .label-eq { background: var(--eq-light); color: var(--eq); }
+
+  .game-timer {
+    font-family: 'Exo 2', sans-serif; font-size: 1.4rem; font-weight: 800;
+    color: var(--text); background: var(--surface2); border-radius: var(--radius-sm);
+    padding: 8px 18px; min-width: 60px; text-align: center; transition: color 0.3s;
+  }
+  .game-timer.urgent { color: #EF4444; animation: timerPulse 0.5s ease infinite alternate; }
+  @keyframes timerPulse { from { transform: scale(1); } to { transform: scale(1.05); } }
+
+  .game-title { font-size: 1.5rem; font-weight: 800; margin-bottom: 8px; letter-spacing: -0.3px; }
+  .game-inst { color: var(--text-soft); font-size: 0.95rem; line-height: 1.5; margin-bottom: 28px; }
+
+  /* Pattern Sequence */
+  .seq-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 24px; }
+  .seq-cell {
+    aspect-ratio: 1; border-radius: var(--radius-sm); background: var(--surface2);
+    border: 2px solid var(--border); cursor: pointer; transition: all 0.2s;
+    display: flex; align-items: center; justify-content: center; font-size: 1.5rem;
+  }
+  .seq-cell:hover { transform: scale(1.05); }
+  .seq-cell.lit { background: var(--left); border-color: var(--left); transform: scale(1.08); box-shadow: 0 0 20px rgba(59,130,246,0.5); }
+  .seq-cell.correct { background: var(--eq); border-color: var(--eq); }
+  .seq-cell.wrong { background: #FEE2E2; border-color: #EF4444; animation: shake 0.4s ease; }
+  @keyframes shake { 0%,100%{transform:translateX(0);} 25%{transform:translateX(-8px);} 75%{transform:translateX(8px);} }
+
+  /* Math Game */
+  .math-display {
+    text-align: center; background: var(--iq-light); border-radius: var(--radius);
+    padding: 32px; margin-bottom: 24px; font-family: 'Exo 2', sans-serif;
+    font-size: 3rem; font-weight: 800; color: var(--iq); letter-spacing: -1px;
+  }
+  .math-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .choice-btn {
+    background: white; border: 2px solid var(--border); border-radius: var(--radius-sm);
+    padding: 18px; font-family: 'Exo 2', sans-serif; font-size: 1.3rem; font-weight: 700;
+    cursor: pointer; transition: all 0.2s; color: var(--text);
+  }
+  .choice-btn:hover { border-color: var(--iq); background: var(--iq-light); transform: translateY(-2px); }
+  .choice-btn.correct-ans { background: var(--eq-light); border-color: var(--eq); color: var(--eq); }
+  .choice-btn.wrong-ans { background: #FEE2E2; border-color: #EF4444; color: #EF4444; }
+
+  /* Logic */
+  .logic-question { background: var(--iq-light); border-radius: var(--radius); padding: 24px; margin-bottom: 20px; font-size: 1rem; line-height: 1.6; color: var(--text); }
+  .logic-choices { display: flex; flex-direction: column; gap: 10px; }
+  .logic-opt {
+    background: white; border: 2px solid var(--border); border-radius: var(--radius-sm);
+    padding: 14px 18px; cursor: pointer; transition: all 0.2s; font-size: 0.95rem; text-align: left;
+  }
+  .logic-opt:hover { border-color: var(--iq); background: var(--iq-light); }
+  .logic-opt.selected-correct { background: var(--eq-light); border-color: var(--eq); color: var(--eq); font-weight: 600; }
+  .logic-opt.selected-wrong { background: #FEE2E2; border-color: #EF4444; color: #EF4444; }
+
+  /* Shape Rotation */
+  .shape-area { display: flex; flex-direction: column; align-items: center; gap: 20px; margin-bottom: 24px; }
+  .shape-display { display: flex; gap: 24px; justify-content: center; flex-wrap: wrap; }
+  .shape-box {
+    width: 80px; height: 80px; display: flex; align-items: center; justify-content: center;
+    background: var(--surface2); border-radius: var(--radius-sm); border: 2px solid var(--border);
+    font-size: 2.5rem; cursor: pointer; transition: all 0.25s; position: relative;
+  }
+  .shape-box:hover { border-color: var(--right); transform: scale(1.08); }
+  .shape-box.chosen { border-color: var(--right); background: var(--right-light); }
+  .shape-question { font-size: 4rem; }
+  .shape-label { font-size: 0.72rem; font-weight: 600; color: var(--text-lighter); position: absolute; bottom: -20px; }
+
+  /* Memory Pattern */
+  .mem-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; max-width: 300px; margin: 0 auto 24px; }
+  .mem-cell {
+    aspect-ratio: 1; border-radius: 8px; background: var(--surface2);
+    border: 2px solid var(--border); cursor: pointer; transition: all 0.2s;
+  }
+  .mem-cell.on { background: var(--right); border-color: var(--right); box-shadow: 0 0 12px rgba(139,92,246,0.4); }
+  .mem-cell.clicked { background: var(--right-light); border-color: var(--right); }
+  .mem-cell.wrong-click { background: #FEE2E2; border-color: #EF4444; }
+
+  /* Creative Association */
+  .creative-word {
+    text-align: center; font-family: 'Exo 2', sans-serif; font-size: 2.5rem; font-weight: 800;
+    color: var(--right); background: var(--right-light); border-radius: var(--radius);
+    padding: 28px; margin-bottom: 24px; letter-spacing: -0.5px;
+  }
+  .creative-inst { text-align: center; color: var(--text-soft); margin-bottom: 20px; font-size: 0.95rem; }
+  .creative-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .creative-opt {
+    background: white; border: 2px solid var(--border); border-radius: var(--radius-sm);
+    padding: 14px; cursor: pointer; transition: all 0.2s; font-size: 0.9rem; text-align: center;
+  }
+  .creative-opt:hover { border-color: var(--right); background: var(--right-light); }
+  .creative-opt.best { border-color: var(--right); background: var(--right-light); color: var(--right); font-weight: 600; }
+  .creative-opt.ok { border-color: var(--left); background: var(--left-light); }
+
+  /* Emotion */
+  .emotion-scene { font-size: 5rem; text-align: center; margin-bottom: 16px; }
+  .emotion-q { font-size: 1.1rem; font-weight: 600; text-align: center; margin-bottom: 8px; }
+  .emotion-hint { color: var(--text-soft); text-align: center; font-size: 0.9rem; margin-bottom: 24px; }
+  .emotion-choices { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+  .emotion-opt {
+    background: white; border: 2px solid var(--border); border-radius: var(--radius-sm);
+    padding: 14px 8px; cursor: pointer; transition: all 0.2s; text-align: center; font-size: 0.88rem;
+  }
+  .emotion-opt .em-icon { font-size: 1.8rem; display: block; margin-bottom: 4px; }
+  .emotion-opt:hover { border-color: var(--eq); transform: translateY(-2px); }
+  .emotion-opt.em-correct { background: var(--eq-light); border-color: var(--eq); }
+  .emotion-opt.em-wrong { background: #FEE2E2; border-color: #EF4444; }
+
+  /* Social Scenario */
+  .scenario-box {
+    background: linear-gradient(135deg, var(--eq-light), #E0FFF4);
+    border-radius: var(--radius); padding: 24px; margin-bottom: 24px;
+    border: 1.5px solid var(--eq); font-size: 1rem; line-height: 1.6;
+  }
+  .scenario-icon { font-size: 2.5rem; margin-bottom: 12px; display: block; }
+  .social-choices { display: flex; flex-direction: column; gap: 10px; }
+  .social-opt {
+    background: white; border: 2px solid var(--border); border-radius: var(--radius-sm);
+    padding: 14px 18px; cursor: pointer; transition: all 0.2s; font-size: 0.92rem; text-align: left;
+  }
+  .social-opt:hover { border-color: var(--eq); background: var(--eq-light); }
+  .social-opt.s-best { background: var(--eq-light); border-color: var(--eq); color: #059669; font-weight: 600; }
+  .social-opt.s-ok { background: #FFF7ED; border-color: var(--hobby); }
+  .social-opt.s-low { background: #FEE2E2; border-color: #EF4444; }
+
+  /* Feedback */
+  .feedback-bar {
+    text-align: center; padding: 16px; border-radius: var(--radius-sm);
+    font-weight: 600; font-size: 0.95rem; margin-bottom: 16px; animation: fadeIn 0.3s ease;
+    display: none;
+  }
+  .feedback-bar.show { display: block; }
+  .feedback-bar.good { background: var(--eq-light); color: #059669; }
+  .feedback-bar.bad { background: #FEE2E2; color: #EF4444; }
+
+  .btn-next {
+    width: 100%; padding: 16px; background: linear-gradient(135deg, var(--iq), var(--right));
+    color: white; border: none; border-radius: var(--radius-sm); font-size: 1rem;
+    font-weight: 700; cursor: pointer; font-family: 'Exo 2', sans-serif;
+    transition: all 0.3s; display: none; margin-top: 16px; letter-spacing: 0.3px;
+  }
+  .btn-next.show { display: block; }
+  .btn-next:hover { transform: translateY(-2px); box-shadow: 0 6px 24px rgba(99,102,241,0.35); }
+
+  /* Score feedback floaters */
+  .score-float {
+    position: fixed; font-family: 'Exo 2', sans-serif; font-size: 1.4rem; font-weight: 800;
+    pointer-events: none; z-index: 9999; animation: floatUp 1.5s ease forwards;
+  }
+  @keyframes floatUp { 0%{opacity:1;transform:translateY(0);} 100%{opacity:0;transform:translateY(-80px);} }
+
+  /* ─── REPORT SCREEN ─── */
+  #screen-report {
+    background: linear-gradient(160deg, #F0F4FF 0%, #F8F0FF 60%, #F0FFF8 100%);
+  }
+  #screen-report .content-wrap { max-width: 960px; }
+
+  .report-hero {
+    text-align: center; margin-bottom: 40px;
+  }
+  .brain-type-badge {
+    display: inline-flex; align-items: center; gap: 10px;
+    background: linear-gradient(135deg, var(--iq), var(--right));
+    color: white; border-radius: 100px; padding: 10px 24px;
+    font-family: 'Exo 2', sans-serif; font-size: 1.1rem; font-weight: 700; margin-bottom: 20px;
+    box-shadow: 0 6px 24px rgba(99,102,241,0.35);
+  }
+
+  .scores-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 28px; }
+  .score-card {
+    background: white; border-radius: var(--radius); border: 1.5px solid var(--border);
+    padding: 24px; text-align: center; position: relative; overflow: hidden;
+    box-shadow: var(--shadow); transition: transform 0.3s;
+  }
+  .score-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+  .score-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px; }
+  .score-card.left::before { background: var(--left); }
+  .score-card.right::before { background: var(--right); }
+  .score-card.iq::before { background: var(--iq); }
+  .score-card.eq::before { background: var(--eq); }
+  .score-card-label { font-size: 0.75rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--text-lighter); margin-bottom: 8px; }
+  .score-card-val { font-family: 'Exo 2', sans-serif; font-size: 2.8rem; font-weight: 800; letter-spacing: -1px; margin-bottom: 12px; }
+  .score-card.left .score-card-val { color: var(--left); }
+  .score-card.right .score-card-val { color: var(--right); }
+  .score-card.iq .score-card-val { color: var(--iq); }
+  .score-card.eq .score-card-val { color: var(--eq); }
+  .score-ring {
+    width: 80px; height: 80px; margin: 0 auto 8px;
+    position: relative;
+  }
+  .ring-svg { width: 80px; height: 80px; transform: rotate(-90deg); }
+  .ring-bg { fill: none; stroke: var(--surface2); stroke-width: 8; }
+  .ring-fill { fill: none; stroke-width: 8; stroke-linecap: round; transition: stroke-dashoffset 1.5s cubic-bezier(0.4,0,0.2,1); }
+
+  /* Big Brain Visual */
+  .brain-visual-wrap { display: flex; justify-content: center; margin-bottom: 32px; }
+  .brain-visual {
+    width: 280px; height: 200px; position: relative;
+  }
+  .brain-half {
+    position: absolute; top: 0; width: 50%; height: 100%;
+    border-radius: 100px 0 0 100px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 8px; font-family: 'Exo 2', sans-serif; font-weight: 800;
+  }
+  .brain-half.left-half { left: 0; background: linear-gradient(135deg, #DBEAFE, #BFDBFE); border-right: 3px dashed rgba(59,130,246,0.3); }
+  .brain-half.right-half { right: 0; background: linear-gradient(135deg, #EDE9FE, #DDD6FE); border-radius: 0 100px 100px 0; }
+  .brain-half-pct { font-size: 1.5rem; }
+  .brain-half-label { font-size: 0.65rem; text-transform: uppercase; letter-spacing: 1px; opacity: 0.7; }
+
+  /* Bars section */
+  .report-bars { background: white; border-radius: var(--radius); border: 1.5px solid var(--border); padding: 28px; margin-bottom: 24px; }
+  .report-bar-row { margin-bottom: 20px; }
+  .report-bar-row:last-child { margin-bottom: 0; }
+  .rbar-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .rbar-name { font-weight: 700; font-size: 0.92rem; font-family: 'Exo 2', sans-serif; }
+  .rbar-val { font-weight: 700; font-size: 0.92rem; }
+  .rbar-track { background: var(--surface2); border-radius: 100px; height: 12px; overflow: hidden; }
+  .rbar-fill { height: 100%; border-radius: 100px; width: 0%; transition: width 1.5s cubic-bezier(0.4,0,0.2,1); }
+
+  /* Badges */
+  .badges-section { background: white; border-radius: var(--radius); border: 1.5px solid var(--border); padding: 28px; margin-bottom: 24px; }
+  .badges-grid { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 18px; }
+  .badge {
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    background: var(--surface2); border-radius: var(--radius-sm); padding: 16px 20px;
+    border: 2px solid var(--border); transition: all 0.3s; opacity: 0;
+    animation: badgePop 0.5s ease forwards;
+  }
+  .badge.earned { border-color: #F59E0B; background: #FFFBEB; }
+  .badge-icon { font-size: 2rem; }
+  .badge-name { font-size: 0.78rem; font-weight: 700; font-family: 'Exo 2', sans-serif; text-align: center; color: var(--text); }
+  .badge-desc { font-size: 0.68rem; color: var(--text-lighter); text-align: center; }
+  @keyframes badgePop { 0%{opacity:0;transform:scale(0.6);} 80%{transform:scale(1.1);} 100%{opacity:1;transform:scale(1);} }
+
+  /* Hobby Insight Report */
+  .hobby-report { background: white; border-radius: var(--radius); border: 1.5px solid var(--border); padding: 28px; margin-bottom: 24px; }
+  .hobby-tags-wrap { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 16px; }
+  .hobby-tag-pill { background: var(--hobby-light); color: var(--hobby); border-radius: 100px; padding: 6px 14px; font-size: 0.82rem; font-weight: 600; }
+  .career-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .career-chip { background: var(--iq-light); color: var(--iq); border-radius: var(--radius-sm); padding: 8px 16px; font-size: 0.82rem; font-weight: 600; font-family: 'Exo 2', sans-serif; }
+
+  /* Strengths */
+  .strengths-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px; }
+  .strength-card { background: white; border-radius: var(--radius); border: 1.5px solid var(--border); padding: 22px; }
+  .strength-card h4 { font-size: 0.85rem; font-weight: 700; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+  .strength-card ul { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+  .strength-card li { font-size: 0.88rem; color: var(--text-soft); display: flex; align-items: flex-start; gap: 8px; }
+  .strength-card li::before { content: '→'; flex-shrink: 0; font-weight: 700; }
+  .strength-card.pos li::before { color: var(--eq); }
+  .strength-card.neg li::before { color: var(--hobby); }
+
+  /* Confetti */
+  .confetti-piece {
+    position: fixed; width: 10px; height: 10px; border-radius: 2px;
+    pointer-events: none; z-index: 9998; animation: confettiFall linear forwards;
+  }
+  @keyframes confettiFall {
+    0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+  }
+
+  /* Animations */
+  @keyframes fadeSlideUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+  /* Responsive */
+  @media (max-width: 600px) {
+    .hobby-grid { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
+    .math-display { font-size: 2rem; }
+    .emotion-choices { grid-template-columns: 1fr 1fr; }
+    .strengths-grid { grid-template-columns: 1fr; }
+    .seq-grid { grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .scores-grid { grid-template-columns: 1fr 1fr; }
+  }
+
+  /* Loader */
+  .loader {
+    display: none; position: fixed; inset: 0; background: rgba(248,250,255,0.9);
+    z-index: 200; align-items: center; justify-content: center; flex-direction: column; gap: 16px;
+  }
+  .loader.show { display: flex; }
+  .loader-brain { font-size: 4rem; animation: brainPulse 1s ease-in-out infinite; }
+  .loader-text { font-family: 'Exo 2', sans-serif; font-weight: 700; color: var(--iq); font-size: 1.1rem; }
+  .loader-dots::after { content: ''; animation: dots 1.5s infinite; }
+  @keyframes dots { 0%{content:'';} 33%{content:'.';} 66%{content:'..';} 100%{content:'...';} }
+
+  .hobby-count-info { color: var(--text-soft); font-size: 0.88rem; text-align: center; margin-bottom: 16px; }
+
+  .step-progress { background: white; border-radius: var(--radius-sm); height: 6px; margin-bottom: 20px; overflow: hidden; border: 1px solid var(--border); }
+  .step-bar { height: 100%; background: linear-gradient(90deg, var(--left), var(--right), var(--eq)); border-radius: 100px; transition: width 0.6s ease; }
+
+  .personality-section { background: white; border-radius: var(--radius); border: 1.5px solid var(--border); padding: 28px; margin-bottom: 24px; }
+  .personality-traits { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+  .trait-pill { border-radius: 100px; padding: 8px 18px; font-size: 0.85rem; font-weight: 600; border: 2px solid transparent; }
+  .trait-pill.analytical { background: var(--left-light); color: var(--left); border-color: var(--left); }
+  .trait-pill.creative { background: var(--right-light); color: var(--right); border-color: var(--right); }
+  .trait-pill.empathetic { background: var(--eq-light); color: var(--eq); border-color: var(--eq); }
+  .trait-pill.curious { background: var(--iq-light); color: var(--iq); border-color: var(--iq); }
+  .trait-pill.energetic { background: var(--hobby-light); color: var(--hobby); border-color: var(--hobby); }
+
+  .share-section { text-align: center; padding: 24px 0 12px; display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+</style>
+</head>
+<body>
+
+<!-- LOADER -->
+<div class="loader" id="loader">
+  <div class="loader-brain">🧠</div>
+  <div class="loader-text">Analyzing your brain<span class="loader-dots"></span></div>
+</div>
+
+<!-- NAV -->
+<nav class="nav" id="main-nav" style="display:none;">
+  <div class="nav-brand">🧠 Brain <span>Explorer</span></div>
+  <div class="progress-nav" id="progress-dots">
+    <div class="progress-dot" data-step="0"></div>
+    <div class="progress-dot" data-step="1"></div>
+    <div class="progress-dot" data-step="2"></div>
+    <div class="progress-dot" data-step="3"></div>
+    <div class="progress-dot" data-step="4"></div>
+    <div class="progress-dot" data-step="5"></div>
+    <div class="progress-dot" data-step="6"></div>
+    <div class="progress-dot" data-step="7"></div>
+    <div class="progress-dot" data-step="8"></div>
+  </div>
+  <div class="nav-xp">⚡ <span class="xp-val" id="xp-display">0</span> XP</div>
+</nav>
+
+<!-- ══════════════════════════════════════════
+     SCREEN 1: WELCOME
+══════════════════════════════════════════ -->
+<div class="screen active" id="screen-welcome">
+  <div class="bg-orbs">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+  <div class="welcome-inner">
+    <div class="brain-wrap">
+      <svg class="brain-svg" viewBox="0 0 200 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- Left hemisphere -->
+        <path d="M100 130 C85 130 65 125 50 112 C35 99 22 80 20 60 C18 42 28 25 42 18 C54 12 68 14 78 22 C86 28 92 38 95 50 C97 58 98 70 99 82 L100 130Z" fill="#DBEAFE" stroke="#3B82F6" stroke-width="2"/>
+        <!-- Left brain folds -->
+        <path d="M45 45 Q55 38 65 45 Q75 52 65 58 Q55 64 45 58 Q38 52 45 45Z" fill="none" stroke="#3B82F6" stroke-width="1.5"/>
+        <path d="M55 70 Q68 62 78 70 Q85 76 78 84 Q68 90 55 84 Q48 78 55 70Z" fill="none" stroke="#3B82F6" stroke-width="1.5"/>
+        <path d="M38 72 Q44 68 50 72 Q55 76 50 82 Q44 86 38 82 Q33 78 38 72Z" fill="none" stroke="#3B82F6" stroke-width="1.5"/>
+        <path d="M65 100 Q72 94 80 100 Q86 105 80 112 Q72 117 65 112 Q60 107 65 100Z" fill="none" stroke="#3B82F6" stroke-width="1.5"/>
+        <!-- Right hemisphere -->
+        <path d="M100 130 C115 130 135 125 150 112 C165 99 178 80 180 60 C182 42 172 25 158 18 C146 12 132 14 122 22 C114 28 108 38 105 50 C103 58 102 70 101 82 L100 130Z" fill="#EDE9FE" stroke="#8B5CF6" stroke-width="2"/>
+        <!-- Right brain folds -->
+        <path d="M155 45 Q145 38 135 45 Q125 52 135 58 Q145 64 155 58 Q162 52 155 45Z" fill="none" stroke="#8B5CF6" stroke-width="1.5"/>
+        <path d="M145 70 Q132 62 122 70 Q115 76 122 84 Q132 90 145 84 Q152 78 145 70Z" fill="none" stroke="#8B5CF6" stroke-width="1.5"/>
+        <path d="M162 72 Q156 68 150 72 Q145 76 150 82 Q156 86 162 82 Q167 78 162 72Z" fill="none" stroke="#8B5CF6" stroke-width="1.5"/>
+        <path d="M135 100 Q128 94 120 100 Q114 105 120 112 Q128 117 135 112 Q140 107 135 100Z" fill="none" stroke="#8B5CF6" stroke-width="1.5"/>
+        <!-- Center divider -->
+        <line x1="100" y1="20" x2="100" y2="130" stroke="#C4B5FD" stroke-width="1.5" stroke-dasharray="4 3"/>
+        <!-- Brain stem -->
+        <path d="M90 130 Q100 140 110 130" stroke="#9CA3AF" stroke-width="2" fill="none"/>
+        <!-- Sparkles -->
+        <circle cx="35" cy="30" r="3" fill="#3B82F6" opacity="0.8"/>
+        <circle cx="165" cy="30" r="3" fill="#8B5CF6" opacity="0.8"/>
+        <circle cx="100" cy="10" r="4" fill="#6366F1" opacity="0.9"/>
+      </svg>
+      <div class="neuron n1"></div>
+      <div class="neuron n2"></div>
+      <div class="neuron n3"></div>
+      <div class="neuron n4"></div>
+      <div class="neuron n5"></div>
+      <div class="neuron n6"></div>
+    </div>
+
+    <div class="welcome-badge">🔬 Scientific Brain Assessment</div>
+
+    <h1 class="welcome-title">Brain Explorer Lab</h1>
+    <p class="welcome-sub">Discover your unique cognitive fingerprint. Explore your left brain logic, right brain creativity, IQ, emotional intelligence, and hidden talents through playful mini-games.</p>
+
+    <div class="welcome-features">
+      <div class="feat-chip">🎮 9 Mini-Games</div>
+      <div class="feat-chip">🏆 Earn Badges</div>
+      <div class="feat-chip">📊 Full Brain Report</div>
+      <div class="feat-chip">⚡ ~8 Minutes</div>
+    </div>
+
+    <button class="btn-primary" onclick="startGame()">Begin Brain Exploration →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SCREEN 2: HOBBIES
+══════════════════════════════════════════ -->
+<div class="screen" id="screen-hobby">
+  <div class="content-wrap">
+    <div class="section-header">
+      <div class="section-label" style="color:var(--hobby)"><div class="dot"></div> Step 1 of 9 <div class="dot"></div></div>
+      <h2 class="section-title">What do you love doing?</h2>
+      <p class="section-sub">Select all hobbies that spark joy in you. These shape your brain's unique strengths.</p>
+    </div>
+
+    <p class="hobby-count-info" id="hobby-count-txt">Select at least 2 hobbies to continue</p>
+
+    <div class="hobby-grid" id="hobby-grid"></div>
+
+    <div class="hobby-insight" id="hobby-insight">
+      <h3 style="font-size:1.1rem;font-weight:800;margin-bottom:4px;">Your Brain Tendency</h3>
+      <p style="color:var(--text-soft);font-size:0.88rem;margin-bottom:16px;">Based on your hobby selections</p>
+      <div class="hobby-bars" id="hobby-bars"></div>
+    </div>
+
+    <div style="text-align:center;margin-top:28px;">
+      <button class="btn-primary" id="hobby-next-btn" onclick="nextToGame()" style="display:none;">Continue to Brain Tests →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SCREEN 3–9: GAME
+══════════════════════════════════════════ -->
+<div class="screen" id="screen-game">
+  <div class="content-wrap">
+    <div class="step-progress"><div class="step-bar" id="step-bar"></div></div>
+    <div id="game-container"></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SCREEN 10: REPORT
+══════════════════════════════════════════ -->
+<div class="screen" id="screen-report">
+  <div class="content-wrap">
+    <div class="report-hero" id="report-hero"></div>
+    <div id="report-body"></div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════
+const state = {
+  xp: 0,
+  selectedHobbies: [],
+  scores: { left: 0, right: 0, iq: 0, eq: 0 },
+  maxScores: { left: 0, right: 0, iq: 0, eq: 0 },
+  currentGame: 0,
+  gameResults: [],
+  badges: [],
+  gameStep: 0,
+};
+
+const HOBBIES = [
+  { id: 'drawing', icon: '🎨', name: 'Drawing', tag: 'Creative', brain: { right: 2, iq: 1 } },
+  { id: 'music', icon: '🎵', name: 'Music', tag: 'Artistic', brain: { right: 2, eq: 1 } },
+  { id: 'reading', icon: '📚', name: 'Reading', tag: 'Knowledge', brain: { left: 1, right: 1, iq: 2 } },
+  { id: 'puzzles', icon: '🧩', name: 'Puzzles', tag: 'Logic', brain: { left: 2, iq: 2 } },
+  { id: 'gaming', icon: '🎮', name: 'Gaming', tag: 'Strategy', brain: { left: 1, right: 1, eq: 1 } },
+  { id: 'sports', icon: '⚽', name: 'Sports', tag: 'Physical', brain: { eq: 2, left: 1 } },
+  { id: 'coding', icon: '🧑‍💻', name: 'Coding', tag: 'Technical', brain: { left: 3, iq: 2 } },
+  { id: 'science', icon: '🧪', name: 'Science', tag: 'Analytical', brain: { left: 2, iq: 3 } },
+  { id: 'acting', icon: '🎭', name: 'Acting', tag: 'Expressive', brain: { right: 2, eq: 3 } },
+  { id: 'meditation', icon: '🧘', name: 'Meditation', tag: 'Mindful', brain: { eq: 3, right: 1 } },
+];
+
+const HOBBY_CAREER_MAP = {
+  drawing: ['Design', 'Animation', 'Architecture', 'Photography'],
+  music: ['Music Production', 'Sound Design', 'Performing Arts', 'Therapy'],
+  reading: ['Writing', 'Research', 'Law', 'Education'],
+  puzzles: ['Engineering', 'Data Science', 'Strategy', 'Cryptography'],
+  gaming: ['Game Development', 'UX Design', 'Esports', 'Software Dev'],
+  sports: ['Sports Science', 'Coaching', 'Healthcare', 'Fitness'],
+  coding: ['Software Engineering', 'AI/ML', 'Cybersecurity', 'DevOps'],
+  science: ['Research', 'Medicine', 'Biotech', 'Environmental Science'],
+  acting: ['Film/TV', 'Advertising', 'Public Speaking', 'Counseling'],
+  meditation: ['Psychology', 'Wellness', 'Teaching', 'Leadership'],
+};
+
+const GAMES = [
+  { id: 'pattern', title: 'Pattern Sequence', type: 'left', render: renderPatternGame },
+  { id: 'math', title: 'Math Reaction', type: 'left', render: renderMathGame },
+  { id: 'logic', title: 'Logic Puzzle', type: 'left', render: renderLogicGame },
+  { id: 'shape', title: 'Shape Rotation', type: 'right', render: renderShapeGame },
+  { id: 'memory', title: 'Visual Memory', type: 'right', render: renderMemoryGame },
+  { id: 'creative', title: 'Creative Mind', type: 'right', render: renderCreativeGame },
+  { id: 'emotion', title: 'Emotion Read', type: 'eq', render: renderEmotionGame },
+  { id: 'social', title: 'Social Genius', type: 'eq', render: renderSocialGame },
+];
+
+// ═══════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function startGame() {
+  document.getElementById('main-nav').style.display = 'flex';
+  showScreen('screen-hobby');
+  renderHobbies();
+  updateNav(0);
+}
+
+function updateNav(step) {
+  const dots = document.querySelectorAll('.progress-dot');
+  dots.forEach((d, i) => {
+    d.classList.remove('active', 'done');
+    if (i < step) d.classList.add('done');
+    else if (i === step) d.classList.add('active');
+  });
+  document.getElementById('xp-display').textContent = state.xp;
+}
+
+function addXP(amount, x, y) {
+  state.xp += amount;
+  document.getElementById('xp-display').textContent = state.xp;
+  const el = document.createElement('div');
+  el.className = 'score-float';
+  el.style.left = (x || window.innerWidth / 2 - 20) + 'px';
+  el.style.top = (y || 200) + 'px';
+  el.style.color = amount > 0 ? '#059669' : '#EF4444';
+  el.textContent = '+' + amount + ' XP';
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 1500);
+}
+
+// ═══════════════════════════════════════
+// HOBBIES
+// ═══════════════════════════════════════
+function renderHobbies() {
+  const grid = document.getElementById('hobby-grid');
+  grid.innerHTML = HOBBIES.map(h => `
+    <div class="hobby-card" id="hc-${h.id}" onclick="toggleHobby('${h.id}')">
+      <span class="hobby-icon">${h.icon}</span>
+      <div class="hobby-name">${h.name}</div>
+      <div class="hobby-tag">${h.tag}</div>
+    </div>
+  `).join('');
+}
+
+function toggleHobby(id) {
+  const idx = state.selectedHobbies.indexOf(id);
+  const el = document.getElementById('hc-' + id);
+  if (idx === -1) {
+    state.selectedHobbies.push(id);
+    el.classList.add('selected');
+  } else {
+    state.selectedHobbies.splice(idx, 1);
+    el.classList.remove('selected');
+  }
+  updateHobbyUI();
+}
+
+function updateHobbyUI() {
+  const n = state.selectedHobbies.length;
+  const countTxt = document.getElementById('hobby-count-txt');
+  const nextBtn = document.getElementById('hobby-next-btn');
+  const insight = document.getElementById('hobby-insight');
+
+  if (n === 0) {
+    countTxt.textContent = 'Select at least 2 hobbies to continue';
+    insight.classList.remove('show');
+    nextBtn.style.display = 'none';
+    return;
+  }
+  countTxt.textContent = `${n} ${n === 1 ? 'hobby' : 'hobbies'} selected`;
+  if (n >= 2) {
+    nextBtn.style.display = 'inline-flex';
+    showHobbyInsight();
+    insight.classList.add('show');
+  } else {
+    nextBtn.style.display = 'none';
+    insight.classList.remove('show');
+    countTxt.textContent = 'Select 1 more hobby to continue';
+  }
+}
+
+function showHobbyInsight() {
+  const totals = { left: 0, right: 0, iq: 0, eq: 0 };
+  state.selectedHobbies.forEach(id => {
+    const h = HOBBIES.find(x => x.id === id);
+    Object.entries(h.brain).forEach(([k, v]) => { totals[k] = (totals[k] || 0) + v; });
+  });
+  const max = Math.max(...Object.values(totals)) || 1;
+  const bars = [
+    { label: '🔵 Left Brain', key: 'left', color: 'var(--left)' },
+    { label: '🟣 Right Brain', key: 'right', color: 'var(--right)' },
+    { label: '🔷 IQ Tendency', key: 'iq', color: 'var(--iq)' },
+    { label: '🟢 EQ Tendency', key: 'eq', color: 'var(--eq)' },
+  ];
+  document.getElementById('hobby-bars').innerHTML = bars.map(b => {
+    const pct = Math.round((totals[b.key] / max) * 100);
+    return `<div class="hbar-row">
+      <div class="hbar-label">${b.label}</div>
+      <div class="hbar-track"><div class="hbar-fill" style="background:${b.color};width:0%" data-pct="${pct}"></div></div>
+      <div class="hbar-pct" style="color:${b.color}">${pct}%</div>
+    </div>`;
+  }).join('');
+  // animate
+  setTimeout(() => {
+    document.querySelectorAll('.hbar-fill').forEach(el => {
+      el.style.width = el.dataset.pct + '%';
+    });
+  }, 100);
+}
+
+function nextToGame() {
+  showScreen('screen-game');
+  state.currentGame = 0;
+  updateNav(1);
+  renderCurrentGame();
+}
+
+// ═══════════════════════════════════════
+// GAME ENGINE
+// ═══════════════════════════════════════
+function renderCurrentGame() {
+  const g = GAMES[state.currentGame];
+  const pct = ((state.currentGame) / GAMES.length) * 100;
+  document.getElementById('step-bar').style.width = pct + '%';
+  updateNav(state.currentGame + 1);
+  const container = document.getElementById('game-container');
+  container.innerHTML = '';
+  g.render(container);
+  window.scrollTo(0, 0);
+}
+
+function nextGame(score, maxScore) {
+  const g = GAMES[state.currentGame];
+  state.scores[g.type] += score;
+  state.maxScores[g.type] = (state.maxScores[g.type] || 0) + maxScore;
+  state.gameResults.push({ id: g.id, score, maxScore });
+
+  state.currentGame++;
+  if (state.currentGame < GAMES.length) {
+    setTimeout(renderCurrentGame, 400);
+  } else {
+    showLoader();
+    setTimeout(showReport, 2000);
+  }
+}
+
+function showLoader() {
+  document.getElementById('loader').classList.add('show');
+}
+function hideLoader() {
+  document.getElementById('loader').classList.remove('show');
+}
+
+function gameCard(typeLabel, typeClass, timer, content) {
+  return `<div class="game-card">
+    <div class="game-header">
+      <div class="game-label ${typeClass}">${typeLabel}</div>
+      ${timer ? `<div class="game-timer" id="game-timer">-</div>` : ''}
+    </div>
+    ${content}
+    <div class="feedback-bar" id="feedback-bar"></div>
+    <button class="btn-next" id="btn-next">Continue →</button>
+  </div>`;
+}
+
+function showFeedback(good, msg, nextFn) {
+  const fb = document.getElementById('feedback-bar');
+  const nb = document.getElementById('btn-next');
+  fb.className = 'feedback-bar show ' + (good ? 'good' : 'bad');
+  fb.textContent = (good ? '✅ ' : '❌ ') + msg;
+  nb.classList.add('show');
+  nb.onclick = nextFn;
+}
+
+// ════════════════════════════════════════
+// GAME 1: PATTERN SEQUENCE
+// ════════════════════════════════════════
+function renderPatternGame(container) {
+  const cells = ['🟦', '🟩', '🟨', '🟥', '🟪', '🔶', '⬛', '🔷'];
+  const emojis = cells.slice();
+  const gridItems = [];
+  for (let i = 0; i < 8; i++) gridItems.push(emojis[i]);
+
+  const seqLen = 4;
+  const sequence = [];
+  for (let i = 0; i < seqLen; i++) sequence.push(Math.floor(Math.random() * 8));
+
+  let playerSeq = [];
+  let phase = 'show'; // show | input
+  let score = 0;
+
+  container.innerHTML = gameCard('🔵 Left Brain', 'label-left', false, `
+    <h2 class="game-title">Pattern Sequence</h2>
+    <p class="game-inst" id="seq-inst">Watch the pattern carefully, then repeat it!</p>
+    <div class="seq-grid" id="seq-grid">
+      ${gridItems.map((e, i) => `<div class="seq-cell" id="sc-${i}" onclick="handleSeqClick(${i})">${e}</div>`).join('')}
+    </div>
+    <div style="text-align:center;color:var(--text-soft);font-size:0.88rem;" id="seq-status">Get ready...</div>
+  `);
+
+  window.handleSeqClick = function(idx) {
+    if (phase !== 'input') return;
+    playerSeq.push(idx);
+    document.getElementById('sc-' + idx).classList.add('lit');
+    setTimeout(() => document.getElementById('sc-' + idx).classList.remove('lit'), 300);
+
+    const pos = playerSeq.length - 1;
+    if (playerSeq[pos] === sequence[pos]) {
+      if (playerSeq.length === sequence.length) {
+        score = 10;
+        addXP(15);
+        document.querySelectorAll('.seq-cell').forEach(c => { c.classList.add('correct'); c.onclick = null; });
+        showFeedback(true, 'Perfect sequence! +15 XP', () => nextGame(score, 10));
+      }
+    } else {
+      document.getElementById('sc-' + idx).classList.add('wrong');
+      score = Math.max(0, playerSeq.length - 1);
+      addXP(5);
+      showFeedback(false, `Oops! You got ${playerSeq.length - 1}/${sequence.length} right`, () => nextGame(score, 10));
+    }
+  };
+
+  // Show sequence
+  let i = 0;
+  document.getElementById('seq-inst').textContent = '👀 Watch the sequence...';
+  function showNext() {
+    if (i < sequence.length) {
+      const cell = document.getElementById('sc-' + sequence[i]);
+      cell.classList.add('lit');
+      setTimeout(() => {
+        cell.classList.remove('lit');
+        i++;
+        setTimeout(showNext, 400);
+      }, 600);
+    } else {
+      phase = 'input';
+      document.getElementById('seq-inst').textContent = '🎯 Now repeat the pattern!';
+      document.getElementById('seq-status').textContent = 'Tap the cells in the same order';
+    }
+  }
+  setTimeout(showNext, 1000);
+}
+
+// ════════════════════════════════════════
+// GAME 2: MATH REACTION
+// ════════════════════════════════════════
+function renderMathGame(container) {
+  const questions = [];
+  for (let i = 0; i < 5; i++) {
+    const ops = ['+', '-', '×'];
+    const op = ops[Math.floor(Math.random() * ops.length)];
+    let a, b, ans;
+    if (op === '+') { a = Math.floor(Math.random() * 50) + 10; b = Math.floor(Math.random() * 50) + 10; ans = a + b; }
+    else if (op === '-') { a = Math.floor(Math.random() * 50) + 30; b = Math.floor(Math.random() * 30) + 5; ans = a - b; }
+    else { a = Math.floor(Math.random() * 12) + 2; b = Math.floor(Math.random() * 12) + 2; ans = a * b; }
+    const wrongs = new Set();
+    while (wrongs.size < 3) {
+      const w = ans + (Math.floor(Math.random() * 20) - 10);
+      if (w !== ans) wrongs.add(w);
+    }
+    const choices = [...wrongs, ans].sort(() => Math.random() - 0.5);
+    questions.push({ a, b, op, ans, choices });
+  }
+
+  let qIdx = 0, totalScore = 0, startTime;
+
+  function renderQ() {
+    if (qIdx >= questions.length) {
+      addXP(totalScore * 3);
+      showFeedback(totalScore >= 3, totalScore >= 3 ? `🔥 ${totalScore}/5 correct! Quick math skills!` : `${totalScore}/5 correct. Keep practicing!`, () => nextGame(totalScore * 2, 10));
+      return;
+    }
+    const q = questions[qIdx];
+    startTime = Date.now();
+    document.getElementById('math-eq').textContent = `${q.a} ${q.op} ${q.b} = ?`;
+    document.getElementById('math-choices').innerHTML = q.choices.map(c =>
+      `<button class="choice-btn" onclick="mathAnswer(${c})">${c}</button>`
+    ).join('');
+    startTimer(10);
+  }
+
+  window.mathAnswer = function(val) {
+    clearTimer();
+    const q = questions[qIdx];
+    const timeTaken = (Date.now() - startTime) / 1000;
+    const isCorrect = val === q.ans;
+    if (isCorrect) {
+      totalScore++;
+      document.querySelectorAll('.choice-btn').forEach(b => { if (parseInt(b.textContent) === val) b.classList.add('correct-ans'); });
+    } else {
+      document.querySelectorAll('.choice-btn').forEach(b => {
+        if (parseInt(b.textContent) === val) b.classList.add('wrong-ans');
+        if (parseInt(b.textContent) === q.ans) b.classList.add('correct-ans');
+      });
+    }
+    document.querySelectorAll('.choice-btn').forEach(b => b.onclick = null);
+    qIdx++;
+    setTimeout(renderQ, 800);
+  };
+
+  container.innerHTML = gameCard('🔵 Left Brain', 'label-left', true, `
+    <h2 class="game-title">Rapid Math Reaction</h2>
+    <p class="game-inst">Solve as quickly as you can! 5 questions.</p>
+    <div class="math-display" id="math-eq">Loading...</div>
+    <div class="math-choices" id="math-choices"></div>
+  `);
+  renderQ();
+}
+
+// ════════════════════════════════════════
+// GAME 3: LOGIC PUZZLE
+// ════════════════════════════════════════
+const LOGIC_QS = [
+  { q: 'All birds can fly. Penguins are birds. Therefore...', opts: ['Penguins can fly', 'Penguins cannot fly', 'Some birds cannot fly', 'Penguins are not birds'], correct: 2, score: 10 },
+  { q: 'If it rains, the ground gets wet. The ground is wet. What can we conclude?', opts: ['It definitely rained', 'It might have rained', 'It never rains here', 'The ground is always wet'], correct: 1, score: 10 },
+  { q: 'A is taller than B. B is taller than C. Who is the shortest?', opts: ['A', 'B', 'C', 'Cannot determine'], correct: 2, score: 10 },
+  { q: 'If all doctors are smart, and Dr. Lee is a doctor, then...', opts: ['Dr. Lee is the smartest', 'Dr. Lee might be smart', 'Dr. Lee is smart', 'Not all doctors are smart'], correct: 2, score: 10 },
+  { q: 'In a race, you overtake the person in 2nd place. What position are you in?', opts: ['1st', '2nd', '3rd', 'Last'], correct: 1, score: 10 },
+];
+
+function renderLogicGame(container) {
+  const q = LOGIC_QS[Math.floor(Math.random() * LOGIC_QS.length)];
+  let answered = false;
+
+  container.innerHTML = gameCard('🔵 Left Brain', 'label-left', true, `
+    <h2 class="game-title">Logical Reasoning</h2>
+    <p class="game-inst">Read carefully and choose the most logical answer.</p>
+    <div class="logic-question">${q.q}</div>
+    <div class="logic-choices">${q.opts.map((o, i) => `<button class="logic-opt" onclick="logicAnswer(${i})">${o}</button>`).join('')}</div>
+  `);
+
+  window.logicAnswer = function(idx) {
+    if (answered) return;
+    answered = true;
+    clearTimer();
+    const opts = document.querySelectorAll('.logic-opt');
+    opts.forEach(o => o.onclick = null);
+    const isCorrect = idx >= 0 && idx === q.correct;
+    if (idx >= 0 && opts[idx]) opts[idx].classList.add(isCorrect ? 'selected-correct' : 'selected-wrong');
+    if (!isCorrect && opts[q.correct]) opts[q.correct].classList.add('selected-correct');
+    const s = isCorrect ? 10 : 0;
+    if (isCorrect) addXP(20);
+    const msg = idx < 0 ? `⏱ Time's up! Correct answer: "${q.opts[q.correct]}"` : isCorrect ? 'Sharp logic! +20 XP' : `The correct answer: "${q.opts[q.correct]}"`;
+    showFeedback(isCorrect, msg, () => nextGame(s, 10));
+  };
+  startTimer(20);
+}
+
+// ════════════════════════════════════════
+// GAME 4: SHAPE ROTATION
+// ════════════════════════════════════════
+function renderShapeGame(container) {
+  const shapes = [
+    { q: '🔺', rotations: ['🔺', '🔻', '▶', '◀'], correct: 1, desc: 'Upward triangle → rotated 180°' },
+    { q: '↗️', rotations: ['↙️', '↗️', '↘️', '↖️'], correct: 0, desc: 'Arrow rotated 180°' },
+    { q: '🔷', rotations: ['🔶', '🔷', '⬛', '🔸'], correct: 0, desc: 'Blue diamond stays a diamond but color rotated' },
+    { q: '▶', rotations: ['◀', '▶', '🔼', '🔽'], correct: 0, desc: 'Right arrow → left' },
+  ];
+  const s = shapes[Math.floor(Math.random() * shapes.length)];
+  let answered = false;
+
+  container.innerHTML = gameCard('🟣 Right Brain', 'label-right', true, `
+    <h2 class="game-title">Shape Rotation</h2>
+    <p class="game-inst">If you rotate the original shape 180°, which result do you get?</p>
+    <div class="shape-area">
+      <div style="text-align:center">
+        <div style="font-size:0.78rem;font-weight:700;color:var(--text-lighter);letter-spacing:1px;text-transform:uppercase;margin-bottom:8px;">ORIGINAL</div>
+        <div style="font-size:5rem;">${s.q}</div>
+      </div>
+      <div style="font-size:1.5rem;color:var(--text-lighter);">↓ Rotated 180° →</div>
+      <div class="shape-display">${s.rotations.map((r, i) => `
+        <div style="text-align:center">
+          <div class="shape-box" id="sh-${i}" onclick="shapeAnswer(${i})">${r}</div>
+          <div style="font-size:0.75rem;color:var(--text-lighter);margin-top:4px;">${String.fromCharCode(65+i)}</div>
+        </div>
+      `).join('')}</div>
+    </div>
+  `);
+
+  window.shapeAnswer = function(idx) {
+    if (answered) return;
+    answered = true;
+    clearTimer();
+    document.querySelectorAll('.shape-box').forEach(b => b.onclick = null);
+    const isCorrect = idx >= 0 && idx === s.correct;
+    const chosenEl = idx >= 0 ? document.getElementById('sh-' + idx) : null;
+    const correctEl = document.getElementById('sh-' + s.correct);
+    if (chosenEl) {
+      chosenEl.style.borderColor = isCorrect ? 'var(--eq)' : '#EF4444';
+      chosenEl.style.background = isCorrect ? 'var(--eq-light)' : '#FEE2E2';
+    }
+    if (correctEl) {
+      correctEl.style.borderColor = 'var(--eq)';
+      correctEl.style.background = 'var(--eq-light)';
+    }
+    const sc = isCorrect ? 10 : 0;
+    if (isCorrect) addXP(18);
+    const msg = idx < 0 ? `⏱ Time's up! Answer was ${String.fromCharCode(65 + s.correct)}` : isCorrect ? 'Excellent spatial thinking! +18 XP' : `Answer was ${String.fromCharCode(65 + s.correct)}`;
+    showFeedback(isCorrect, msg, () => nextGame(sc, 10));
+  };
+  startTimer(15);
+}
+
+// ════════════════════════════════════════
+// GAME 5: VISUAL MEMORY
+// ════════════════════════════════════════
+function renderMemoryGame(container) {
+  const GRID = 25;
+  const pattern = new Set();
+  while (pattern.size < 7) pattern.add(Math.floor(Math.random() * GRID));
+  const patternArr = [...pattern];
+  let phase = 'show'; // show | recall
+  let playerSelected = new Set();
+  let score = 0;
+
+  container.innerHTML = gameCard('🟣 Right Brain', 'label-right', false, `
+    <h2 class="game-title">Visual Pattern Memory</h2>
+    <p class="game-inst" id="mem-inst">Memorize the highlighted cells, then recreate the pattern!</p>
+    <div style="text-align:center;margin-bottom:12px;font-family:'Exo 2',sans-serif;font-weight:700;color:var(--text-soft);" id="mem-countdown">Memorize in: <span id="mem-secs">3</span>s</div>
+    <div class="mem-grid" id="mem-grid">${Array(GRID).fill(0).map((_, i) => `<div class="mem-cell" id="mc-${i}" onclick="memClick(${i})"></div>`).join('')}</div>
+    <div style="text-align:center;margin-top:12px;color:var(--text-soft);font-size:0.88rem;" id="mem-selected">Selected: 0/7</div>
+  `);
+
+  // Show pattern
+  patternArr.forEach(i => document.getElementById('mc-' + i).classList.add('on'));
+
+  let countdown = 3;
+  const cdInt = setInterval(() => {
+    countdown--;
+    const el = document.getElementById('mem-secs');
+    if (el) el.textContent = countdown;
+    if (countdown <= 0) {
+      clearInterval(cdInt);
+      patternArr.forEach(i => {
+        const el = document.getElementById('mc-' + i);
+        if (el) el.classList.remove('on');
+      });
+      phase = 'recall';
+      const inst = document.getElementById('mem-inst');
+      if (inst) inst.textContent = '🎯 Now click the cells you remember!';
+      const cd = document.getElementById('mem-countdown');
+      if (cd) cd.style.display = 'none';
+    }
+  }, 1000);
+
+  window.memClick = function(idx) {
+    if (phase !== 'recall') return;
+    if (playerSelected.has(idx)) {
+      playerSelected.delete(idx);
+      document.getElementById('mc-' + idx).classList.remove('clicked');
+    } else {
+      playerSelected.add(idx);
+      document.getElementById('mc-' + idx).classList.add('clicked');
+    }
+    const sel = document.getElementById('mem-selected');
+    if (sel) sel.textContent = `Selected: ${playerSelected.size}/7`;
+
+    if (playerSelected.size === 7) {
+      phase = 'done';
+      let correct = 0;
+      playerSelected.forEach(i => {
+        if (pattern.has(i)) {
+          correct++;
+          document.getElementById('mc-' + i).classList.remove('clicked');
+          document.getElementById('mc-' + i).classList.add('on');
+        } else {
+          document.getElementById('mc-' + i).classList.add('wrong-click');
+        }
+      });
+      patternArr.forEach(i => {
+        const el = document.getElementById('mc-' + i);
+        if (el && !el.classList.contains('on')) el.classList.add('on');
+      });
+      score = Math.round((correct / 7) * 10);
+      addXP(correct * 3);
+      showFeedback(correct >= 5, correct >= 5 ? `Amazing memory! ${correct}/7 correct! +${correct*3} XP` : `${correct}/7 correct. Visual memory practice helps!`, () => nextGame(score, 10));
+    }
+  };
+}
+
+// ════════════════════════════════════════
+// GAME 6: CREATIVE ASSOCIATION
+// ════════════════════════════════════════
+const CREATIVE_QS = [
+  { word: '🌊 OCEAN', inst: 'Which word feels most connected to OCEAN?', opts: ['Freedom', 'Salt', 'Blue', 'Infinite'], best: [0, 3], ok: [2] },
+  { word: '🔥 FIRE', inst: 'Which association is the most creative?', opts: ['Hot', 'Passion reborn', 'Burning', 'Danger'], best: [1], ok: [0, 3] },
+  { word: '🌙 MOON', inst: 'Pick the most imaginative connection to MOON', opts: ['Night light', 'Dreams made visible', 'Circular', 'Tides'], best: [1], ok: [3] },
+  { word: '🌱 SEED', inst: 'Choose the most creative interpretation of SEED', opts: ['Tiny plant', 'Green', 'Potential waiting to explode', 'Gardening'], best: [2], ok: [0] },
+];
+
+function renderCreativeGame(container) {
+  const q = CREATIVE_QS[Math.floor(Math.random() * CREATIVE_QS.length)];
+  let answered = false;
+
+  container.innerHTML = gameCard('🟣 Right Brain', 'label-right', false, `
+    <h2 class="game-title">Creative Association</h2>
+    <div class="creative-word">${q.word}</div>
+    <p class="creative-inst">${q.inst}</p>
+    <div class="creative-choices">${q.opts.map((o, i) => `<button class="creative-opt" onclick="creativeAnswer(${i})">${o}</button>`).join('')}</div>
+  `);
+
+  window.creativeAnswer = function(idx) {
+    if (answered) return;
+    answered = true;
+    const isBest = q.best.includes(idx);
+    const isOk = q.ok.includes(idx);
+    const opts = document.querySelectorAll('.creative-opt');
+    opts.forEach(o => o.onclick = null);
+    if (isBest) opts[idx].classList.add('best');
+    else if (isOk) opts[idx].classList.add('ok');
+    q.best.forEach(i => opts[i].classList.add('best'));
+    const sc = isBest ? 10 : isOk ? 6 : 3;
+    addXP(isBest ? 20 : isOk ? 12 : 5);
+    showFeedback(isBest, isBest ? '🎨 Brilliant creative thinking! +20 XP' : isOk ? 'Good connection! Creative minds see many links' : 'The highlighted choices show stronger creative leaps', () => nextGame(sc, 10));
+  };
+}
+
+// ════════════════════════════════════════
+// GAME 7: EMOTION RECOGNITION
+// ════════════════════════════════════════
+const EMOTION_QS = [
+  { scene: '😔', q: 'What emotion is this person feeling?', hint: 'Look at the expression carefully', opts: [{ icon: '😔', label: 'Sad' }, { icon: '😠', label: 'Angry' }, { icon: '😴', label: 'Tired' }, { icon: '😮', label: 'Surprised' }, { icon: '😌', label: 'Calm' }, { icon: '😰', label: 'Anxious' }], correct: 0 },
+  { scene: '🤩', q: 'Identify the emotion shown', hint: 'Notice the eyes and expression', opts: [{ icon: '😁', label: 'Happy' }, { icon: '🤩', label: 'Amazed' }, { icon: '😏', label: 'Smug' }, { icon: '😲', label: 'Shocked' }, { icon: '😊', label: 'Content' }, { icon: '😤', label: 'Proud' }], correct: 1 },
+  { scene: '😰', q: 'What is this person experiencing?', hint: 'Pay attention to all the details', opts: [{ icon: '😔', label: 'Sad' }, { icon: '😡', label: 'Furious' }, { icon: '😰', label: 'Fearful' }, { icon: '🤔', label: 'Thinking' }, { icon: '😕', label: 'Confused' }, { icon: '😐', label: 'Neutral' }], correct: 2 },
+  { scene: '😤', q: 'Which emotion best matches this expression?', hint: 'Consider how the person feels inside', opts: [{ icon: '😤', label: 'Frustrated' }, { icon: '😢', label: 'Crying' }, { icon: '😂', label: 'Laughing' }, { icon: '😌', label: 'Relaxed' }, { icon: '🤒', label: 'Unwell' }, { icon: '😇', label: 'Angelic' }], correct: 0 },
+];
+
+function renderEmotionGame(container) {
+  const q = EMOTION_QS[Math.floor(Math.random() * EMOTION_QS.length)];
+  let answered = false;
+
+  container.innerHTML = gameCard('🟢 EQ Test', 'label-eq', false, `
+    <h2 class="game-title">Emotion Recognition</h2>
+    <div class="emotion-scene">${q.scene}</div>
+    <div class="emotion-q">${q.q}</div>
+    <div class="emotion-hint">${q.hint}</div>
+    <div class="emotion-choices">${q.opts.map((o, i) => `
+      <div class="emotion-opt" id="em-${i}" onclick="emotionAnswer(${i})">
+        <span class="em-icon">${o.icon}</span>${o.label}
+      </div>
+    `).join('')}</div>
+  `);
+
+  window.emotionAnswer = function(idx) {
+    if (answered) return;
+    answered = true;
+    document.querySelectorAll('.emotion-opt').forEach(o => o.onclick = null);
+    const isCorrect = idx === q.correct;
+    document.getElementById('em-' + idx).classList.add(isCorrect ? 'em-correct' : 'em-wrong');
+    if (!isCorrect) document.getElementById('em-' + q.correct).classList.add('em-correct');
+    const sc = isCorrect ? 10 : 0;
+    if (isCorrect) addXP(18);
+    showFeedback(isCorrect, isCorrect ? '❤️ Great empathic reading! +18 XP' : `The emotion shown was "${q.opts[q.correct].label}"`, () => nextGame(sc, 10));
+  };
+}
+
+// ════════════════════════════════════════
+// GAME 8: SOCIAL SCENARIO
+// ════════════════════════════════════════
+const SOCIAL_QS = [
+  {
+    icon: '😢', scene: 'Your close friend failed an important exam and feels devastated. They reach out to you.',
+    opts: [
+      { text: '"Cheer up! It\'s just an exam, you\'ll do better next time."', type: 'ok' },
+      { text: '"I hear you. That must feel really hard. I\'m here for you."', type: 'best' },
+      { text: '"You should have studied more. What happened?"', type: 'low' },
+      { text: '"Don\'t worry, everyone fails sometimes."', type: 'ok' },
+    ],
+  },
+  {
+    icon: '😤', scene: 'A teammate is upset because their idea was rejected in a group project meeting.',
+    opts: [
+      { text: '"Their idea wasn\'t that good anyway, move on."', type: 'low' },
+      { text: '"I understand you feel unheard. Let\'s find a way to incorporate your perspective."', type: 'best' },
+      { text: '"Majority rules! The group decided."', type: 'ok' },
+      { text: '"Maybe next time share it differently?"', type: 'ok' },
+    ],
+  },
+  {
+    icon: '🤝', scene: 'Two of your friends are having a conflict and both come to you separately for support.',
+    opts: [
+      { text: '"Take sides with whoever you agree with more."', type: 'low' },
+      { text: '"Listen to both, validate their feelings, and encourage them to talk directly."', type: 'best' },
+      { text: '"Tell them to sort it out themselves."', type: 'ok' },
+      { text: '"Agree with both to avoid conflict."', type: 'low' },
+    ],
+  },
+];
+
+function renderSocialGame(container) {
+  const q = SOCIAL_QS[Math.floor(Math.random() * SOCIAL_QS.length)];
+  let answered = false;
+
+  container.innerHTML = gameCard('🟢 EQ Test', 'label-eq', false, `
+    <h2 class="game-title">Social Intelligence</h2>
+    <p class="game-inst">Choose the most emotionally intelligent response.</p>
+    <div class="scenario-box">
+      <span class="scenario-icon">${q.icon}</span>
+      ${q.scene}
+    </div>
+    <div class="social-choices">${q.opts.map((o, i) => `<button class="social-opt" id="so-${i}" onclick="socialAnswer(${i})">${o.text}</button>`).join('')}</div>
+  `);
+
+  window.socialAnswer = function(idx) {
+    if (answered) return;
+    answered = true;
+    document.querySelectorAll('.social-opt').forEach(o => o.onclick = null);
+    q.opts.forEach((o, i) => {
+      document.getElementById('so-' + i).classList.add('s-' + o.type);
+    });
+    const chosen = q.opts[idx].type;
+    const sc = chosen === 'best' ? 10 : chosen === 'ok' ? 5 : 0;
+    const xpE = chosen === 'best' ? 25 : chosen === 'ok' ? 10 : 0;
+    if (xpE > 0) addXP(xpE);
+    showFeedback(chosen === 'best', chosen === 'best' ? '🌟 Exceptional EQ response! +25 XP' : chosen === 'ok' ? 'Decent response, but the highlighted answer shows deeper empathy' : 'Consider how the other person truly feels first', () => nextGame(sc, 10));
+  };
+}
+
+// ════════════════════════════════════════
+// TIMER
+// ════════════════════════════════════════
+let timerInt = null;
+function startTimer(secs) {
+  const el = document.getElementById('game-timer');
+  if (!el) return;
+  let t = secs;
+  el.textContent = t;
+  el.classList.remove('urgent');
+  clearInterval(timerInt);
+  timerInt = setInterval(() => {
+    t--;
+    if (el) el.textContent = t;
+    if (t <= 5 && el) el.classList.add('urgent');
+    if (t <= 0) {
+      clearInterval(timerInt);
+      // auto-submit wrong
+      if (window.mathAnswer) window.mathAnswer(-999);
+      else if (window.logicAnswer) window.logicAnswer(-1);
+      else if (window.shapeAnswer) window.shapeAnswer(-1);
+    }
+  }, 1000);
+}
+function clearTimer() { clearInterval(timerInt); }
+
+// ════════════════════════════════════════
+// REPORT
+// ════════════════════════════════════════
+function computeScores() {
+  const pct = key => {
+    const max = state.maxScores[key] || 10;
+    return Math.min(100, Math.round((state.scores[key] / max) * 100));
+  };
+
+  // IQ: blend of left + right
+  const leftPct = pct('left');
+  const rightPct = pct('right');
+  const eqPct = pct('eq');
+
+  // Hobby bonus
+  let hobbyLeft = 0, hobbyRight = 0, hobbyEQ = 0, hobbyIQ = 0;
+  state.selectedHobbies.forEach(id => {
+    const h = HOBBIES.find(x => x.id === id);
+    hobbyLeft += h.brain.left || 0;
+    hobbyRight += h.brain.right || 0;
+    hobbyEQ += h.brain.eq || 0;
+    hobbyIQ += h.brain.iq || 0;
+  });
+  const hMax = Math.max(hobbyLeft, hobbyRight, hobbyEQ, hobbyIQ, 1);
+  const hBonus = 10;
+
+  const finalLeft = Math.min(100, leftPct + Math.round((hobbyLeft / hMax) * hBonus));
+  const finalRight = Math.min(100, rightPct + Math.round((hobbyRight / hMax) * hBonus));
+  const finalEQ = Math.min(100, eqPct + Math.round((hobbyEQ / hMax) * hBonus));
+  const rawIQ = Math.round((leftPct + rightPct) / 2) + Math.round((hobbyIQ / hMax) * hBonus);
+  const iqScore = Math.round(85 + (rawIQ / 100) * 55);
+  const eqScore = Math.round(70 + (finalEQ / 100) * 50);
+
+  return { left: finalLeft, right: finalRight, iq: iqScore, eq: eqScore, eqPct: finalEQ };
+}
+
+function getBrainType(left, right, eq) {
+  if (Math.abs(left - right) < 15 && eq >= 65) return { type: 'Balanced Genius', icon: '🌟', desc: 'You combine analytical precision with creative flair and emotional depth — a rare and powerful combination.' };
+  if (left >= right && left >= eq) return { type: 'Analytical Thinker', icon: '🔬', desc: 'Your left brain dominates — you excel at logic, math, pattern recognition, and systematic problem solving.' };
+  if (right > left && eq < 60) return { type: 'Creative Visionary', icon: '🎨', desc: 'Your right brain shines — imagination, spatial thinking, and creative association are your natural strengths.' };
+  if (eq >= 70) return { type: 'Emotional Leader', icon: '💚', desc: 'Your emotional intelligence sets you apart — you understand people deeply and navigate relationships with wisdom.' };
+  return { type: 'Curious Explorer', icon: '🧭', desc: 'You have a well-rounded mind with curious, exploratory thinking across all cognitive domains.' };
+}
+
+function getPersonalityTraits(left, right, eq, hobbies) {
+  const traits = [];
+  if (left >= 60) traits.push({ label: '📐 Analytical', cls: 'analytical' });
+  if (right >= 60) traits.push({ label: '🎨 Creative', cls: 'creative' });
+  if (eq >= 65) traits.push({ label: '💚 Empathetic', cls: 'empathetic' });
+  if (left + right >= 130) traits.push({ label: '🔍 Curious', cls: 'curious' });
+  if (hobbies.includes('sports') || hobbies.includes('gaming')) traits.push({ label: '⚡ Energetic', cls: 'energetic' });
+  if (hobbies.includes('meditation') || hobbies.includes('reading')) traits.push({ label: '🧘 Reflective', cls: 'empathetic' });
+  if (hobbies.includes('coding') || hobbies.includes('science')) traits.push({ label: '⚙️ Systematic', cls: 'analytical' });
+  if (hobbies.includes('acting') || hobbies.includes('music')) traits.push({ label: '✨ Expressive', cls: 'creative' });
+  return traits.slice(0, 5);
+}
+
+function getBadges(left, right, eq, iqScore) {
+  const badges = [];
+  if (left >= 70) badges.push({ icon: '🏆', name: 'Logic Master', desc: 'Top left-brain score', earned: true });
+  if (right >= 70) badges.push({ icon: '🎨', name: 'Creative Genius', desc: 'Exceptional imagination', earned: true });
+  if (eq >= 70) badges.push({ icon: '💚', name: 'Emotion Expert', desc: 'High EQ performance', earned: true });
+  badges.push({ icon: '🧠', name: 'Brain Explorer', desc: 'Completed the assessment', earned: true });
+  if (iqScore >= 120) badges.push({ icon: '⭐', name: 'Mind Master', desc: 'IQ above 120', earned: true });
+  if (state.xp >= 100) badges.push({ icon: '⚡', name: 'XP Champion', desc: '100+ XP earned', earned: true });
+  return badges;
+}
+
+function getCareerSuggestions() {
+  const careerSet = new Set();
+  state.selectedHobbies.forEach(id => {
+    (HOBBY_CAREER_MAP[id] || []).forEach(c => careerSet.add(c));
+  });
+  return [...careerSet].slice(0, 8);
+}
+
+function showReport() {
+  hideLoader();
+  const sc = computeScores();
+  const brainType = getBrainType(sc.left, sc.right, sc.eqPct);
+  const traits = getPersonalityTraits(sc.left, sc.right, sc.eqPct, state.selectedHobbies);
+  const badges = getBadges(sc.left, sc.right, sc.eqPct, sc.iq);
+  const careers = getCareerSuggestions();
+  const selectedHobbyData = state.selectedHobbies.map(id => HOBBIES.find(h => h.id === id));
+
+  // Strengths & Improvements
+  const strengths = [];
+  const improve = [];
+  if (sc.left >= 65) strengths.push('Pattern recognition'); else improve.push('Logical reasoning practice');
+  if (sc.right >= 65) strengths.push('Spatial & visual thinking'); else improve.push('Creative thinking exercises');
+  if (sc.eqPct >= 65) strengths.push('Emotional awareness'); else improve.push('Empathy-building activities');
+  if (sc.iq >= 110) strengths.push('Problem-solving ability'); else improve.push('Puzzle-based brain training');
+  if (state.selectedHobbies.length >= 4) strengths.push('Diverse interests & curiosity');
+  improve.push('Regular mindfulness practice');
+
+  document.getElementById('report-hero').innerHTML = `
+    <div class="brain-type-badge">${brainType.icon} ${brainType.type}</div>
+    <h1 style="font-size:clamp(1.8rem,5vw,3rem);font-weight:800;letter-spacing:-1px;margin-bottom:12px;">Your Brain Report</h1>
+    <p style="color:var(--text-soft);max-width:560px;margin:0 auto;line-height:1.6;">${brainType.desc}</p>
+  `;
+
+  document.getElementById('report-body').innerHTML = `
+    <!-- Score Cards -->
+    <div class="scores-grid">
+      ${[
+        { cls: 'left', label: 'Left Brain', val: sc.left + '%', pct: sc.left, color: 'var(--left)', cx: 40, r: 32 },
+        { cls: 'right', label: 'Right Brain', val: sc.right + '%', pct: sc.right, color: 'var(--right)', cx: 40, r: 32 },
+        { cls: 'iq', label: 'IQ Score', val: sc.iq, pct: Math.round((sc.iq - 70) / 80 * 100), color: 'var(--iq)', cx: 40, r: 32 },
+        { cls: 'eq', label: 'EQ Score', val: sc.eq, pct: Math.round((sc.eq - 60) / 60 * 100), color: 'var(--eq)', cx: 40, r: 32 },
+      ].map(s => {
+        const circ = 2 * Math.PI * s.r;
+        const offset = circ - (Math.min(s.pct, 100) / 100) * circ;
+        return `<div class="score-card ${s.cls}">
+          <div class="score-ring">
+            <svg class="ring-svg" viewBox="0 0 80 80">
+              <circle class="ring-bg" cx="40" cy="40" r="${s.r}"/>
+              <circle class="ring-fill" cx="40" cy="40" r="${s.r}" stroke="${s.color}"
+                stroke-dasharray="${circ}" stroke-dashoffset="${circ}" id="ring-${s.cls}"/>
+            </svg>
+          </div>
+          <div class="score-card-label">${s.label}</div>
+          <div class="score-card-val">${s.val}</div>
+        </div>`;
+      }).join('')}
+    </div>
+
+    <!-- Brain Visual -->
+    <div class="brain-visual-wrap">
+      <div style="text-align:center">
+        <div style="margin-bottom:12px;font-family:'Exo 2',sans-serif;font-weight:700;font-size:0.85rem;color:var(--text-lighter);letter-spacing:1px;text-transform:uppercase;">Brain Hemisphere Balance</div>
+        <div style="display:flex;width:280px;height:120px;border-radius:12px;overflow:hidden;border:2px solid var(--border);">
+          <div style="width:${sc.left}%;background:linear-gradient(135deg,#DBEAFE,#BFDBFE);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:2px;transition:width 1.5s ease;">
+            <div style="font-family:'Exo 2',sans-serif;font-weight:800;font-size:1.2rem;color:var(--left);">${sc.left}%</div>
+            <div style="font-size:0.6rem;color:var(--left);opacity:0.8;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;">LEFT</div>
+          </div>
+          <div style="width:${sc.right}%;background:linear-gradient(135deg,#EDE9FE,#DDD6FE);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:2px;transition:width 1.5s ease;">
+            <div style="font-family:'Exo 2',sans-serif;font-weight:800;font-size:1.2rem;color:var(--right);">${sc.right}%</div>
+            <div style="font-size:0.6rem;color:var(--right);opacity:0.8;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;">RIGHT</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Full Bars -->
+    <div class="report-bars">
+      <h3 style="font-size:1rem;font-weight:800;margin-bottom:20px;">Detailed Performance</h3>
+      ${[
+        { name: 'Left Brain Power', pct: sc.left, color: 'var(--left)', icon: '🔵' },
+        { name: 'Right Brain Power', pct: sc.right, color: 'var(--right)', icon: '🟣' },
+        { name: 'Cognitive / IQ', pct: Math.round((sc.iq - 70) / 80 * 100), color: 'var(--iq)', icon: '🔷' },
+        { name: 'Emotional IQ', pct: sc.eqPct, color: 'var(--eq)', icon: '🟢' },
+      ].map((b, i) => `
+        <div class="report-bar-row">
+          <div class="rbar-header">
+            <div class="rbar-name">${b.icon} ${b.name}</div>
+            <div class="rbar-val" style="color:${b.color}">${b.pct}%</div>
+          </div>
+          <div class="rbar-track"><div class="rbar-fill" id="rbar-${i}" style="background:${b.color};" data-pct="${b.pct}"></div></div>
+        </div>
+      `).join('')}
+    </div>
+
+    <!-- Personality -->
+    <div class="personality-section">
+      <h3 style="font-size:1rem;font-weight:800;">🧬 Personality Traits</h3>
+      <div class="personality-traits">${traits.map(t => `<div class="trait-pill ${t.cls}">${t.label}</div>`).join('')}</div>
+    </div>
+
+    <!-- Badges -->
+    <div class="badges-section">
+      <h3 style="font-size:1rem;font-weight:800;">🏆 Achievements Unlocked</h3>
+      <p style="color:var(--text-soft);font-size:0.88rem;margin-top:4px;">You earned ${badges.length} badge${badges.length !== 1 ? 's' : ''}!</p>
+      <div class="badges-grid">${badges.map((b, i) => `
+        <div class="badge ${b.earned ? 'earned' : ''}" style="animation-delay:${i * 0.15}s">
+          <div class="badge-icon">${b.icon}</div>
+          <div class="badge-name">${b.name}</div>
+          <div class="badge-desc">${b.desc}</div>
+        </div>
+      `).join('')}</div>
+    </div>
+
+    <!-- Hobby Report -->
+    <div class="hobby-report">
+      <h3 style="font-size:1rem;font-weight:800;">🎯 Your Hobby Insight</h3>
+      <p style="color:var(--text-soft);font-size:0.88rem;margin-top:6px;">Your selected interests reveal key cognitive tendencies</p>
+      <div class="hobby-tags-wrap">${selectedHobbyData.map(h => `<div class="hobby-tag-pill">${h.icon} ${h.name}</div>`).join('')}</div>
+      <p style="font-size:0.92rem;line-height:1.6;color:var(--text);">Based on your interests in <strong>${selectedHobbyData.map(h => h.name).join(', ')}</strong>, you demonstrate strong ${sc.left >= sc.right ? 'analytical and logical' : 'creative and imaginative'} thinking patterns with ${sc.eqPct >= 65 ? 'excellent' : 'developing'} emotional awareness.</p>
+      <h4 style="font-size:0.88rem;font-weight:700;margin-top:16px;margin-bottom:8px;color:var(--text-soft);">RECOMMENDED CAREER PATHS</h4>
+      <div class="career-chips">${careers.map(c => `<div class="career-chip">${c}</div>`).join('')}</div>
+    </div>
+
+    <!-- Strengths & Improvements -->
+    <div class="strengths-grid">
+      <div class="strength-card pos">
+        <h4 style="color:var(--eq);">💪 Your Strengths</h4>
+        <ul>${strengths.slice(0, 4).map(s => `<li>${s}</li>`).join('')}</ul>
+      </div>
+      <div class="strength-card neg">
+        <h4 style="color:var(--hobby);">🚀 Areas to Develop</h4>
+        <ul>${improve.slice(0, 4).map(s => `<li>${s}</li>`).join('')}</ul>
+      </div>
+    </div>
+
+    <!-- XP & Share -->
+    <div style="background:linear-gradient(135deg,var(--iq-light),var(--right-light));border-radius:var(--radius);padding:28px;text-align:center;border:1.5px solid var(--border);margin-bottom:24px;">
+      <div style="font-size:2.5rem;margin-bottom:8px;">⚡</div>
+      <div style="font-family:'Exo 2',sans-serif;font-size:2rem;font-weight:800;color:var(--iq);">${state.xp} XP</div>
+      <div style="color:var(--text-soft);margin-top:4px;font-size:0.92rem;">Total experience points earned</div>
+    </div>
+
+    <div class="share-section">
+      <button class="btn-primary" onclick="retakeTest()">🔄 Retake Assessment</button>
+      <button class="btn-secondary" onclick="printReport()">📄 Save Report</button>
+    </div>
+    <div style="height:40px;"></div>
+  `;
+
+  showScreen('screen-report');
+  updateNav(9);
+
+  // Animate rings & bars after render
+  setTimeout(() => {
+    const rings = [
+      { id: 'ring-left', pct: sc.left, r: 32 },
+      { id: 'ring-right', pct: sc.right, r: 32 },
+      { id: 'ring-iq', pct: Math.round((sc.iq - 70) / 80 * 100), r: 32 },
+      { id: 'ring-eq', pct: Math.round((sc.eq - 60) / 60 * 100), r: 32 },
+    ];
+    rings.forEach(ring => {
+      const el = document.getElementById(ring.id);
+      if (el) {
+        const circ = 2 * Math.PI * ring.r;
+        const offset = circ - (Math.min(ring.pct, 100) / 100) * circ;
+        el.style.transition = 'stroke-dashoffset 1.5s cubic-bezier(0.4,0,0.2,1)';
+        el.style.strokeDashoffset = offset;
+      }
+    });
+    document.querySelectorAll('.rbar-fill').forEach(el => {
+      el.style.width = el.dataset.pct + '%';
+    });
+  }, 200);
+
+  setTimeout(launchConfetti, 500);
+}
+
+// ════════════════════════════════════════
+// CONFETTI
+// ════════════════════════════════════════
+function launchConfetti() {
+  const colors = ['#3B82F6', '#8B5CF6', '#10B981', '#F97316', '#6366F1', '#EC4899', '#F59E0B'];
+  for (let i = 0; i < 80; i++) {
+    setTimeout(() => {
+      const el = document.createElement('div');
+      el.className = 'confetti-piece';
+      el.style.left = Math.random() * 100 + 'vw';
+      el.style.background = colors[Math.floor(Math.random() * colors.length)];
+      el.style.animationDuration = (Math.random() * 2 + 2) + 's';
+      el.style.animationDelay = '0s';
+      el.style.width = (Math.random() * 8 + 6) + 'px';
+      el.style.height = (Math.random() * 8 + 6) + 'px';
+      el.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 4000);
+    }, i * 40);
+  }
+}
+
+function retakeTest() {
+  state.xp = 0; state.selectedHobbies = [];
+  state.scores = { left: 0, right: 0, iq: 0, eq: 0 };
+  state.maxScores = { left: 0, right: 0, iq: 0, eq: 0 };
+  state.currentGame = 0; state.gameResults = []; state.badges = [];
+  document.getElementById('main-nav').style.display = 'none';
+  document.getElementById('xp-display').textContent = 0;
+  showScreen('screen-welcome');
+}
+
+function printReport() {
+  window.print();
+}
+</script>
+</body>
+</html>
